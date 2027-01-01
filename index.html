@@ -1,0 +1,666 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GENIUS Autonomous AI Assistant</title>
+
+<style>
+:root {
+  --bg:#050b18;
+  --panel:#0b1930;
+  --cyan:#00e5ff;
+  --text:#e8faff;
+  --muted:#8ca9bd;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:radial-gradient(circle at top,#102d4c,var(--bg) 65%);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+header{
+  text-align:center;
+  padding:22px 12px;
+  border-bottom:1px solid #16405b;
+}
+.logo{
+  font-size:29px;
+  font-weight:bold;
+  letter-spacing:4px;
+  color:var(--cyan);
+  text-shadow:0 0 18px var(--cyan);
+}
+.subtitle{color:var(--muted);font-size:12px;margin-top:7px}
+.status{color:#45ffad;font-size:12px;margin-top:10px}
+.container{max-width:850px;margin:auto;padding:15px}
+.panel{
+  background:rgba(11,25,48,.92);
+  border:1px solid #164b65;
+  border-radius:14px;
+  padding:15px;
+  margin-bottom:15px;
+  box-shadow:0 0 15px #00e5ff0c;
+}
+h3{color:var(--cyan);margin:0 0 13px}
+.chat{
+  height:300px;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:5px;
+}
+.message{
+  padding:11px 14px;
+  border-radius:12px;
+  max-width:90%;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+.bot{background:#123451;border:1px solid #14617b;align-self:flex-start}
+.user{background:#075b71;align-self:flex-end}
+.inputrow{display:flex;gap:8px;margin-top:12px}
+input,select,button{
+  border-radius:9px;
+  border:1px solid #17627a;
+  padding:12px;
+  font-size:14px;
+}
+input,select{
+  background:#071426;
+  color:white;
+  min-width:0;
+}
+.inputrow input{flex:1}
+button{
+  background:#00bcd4;
+  color:#00131c;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:active{transform:scale(.97)}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.task{
+  display:flex;
+  gap:9px;
+  align-items:center;
+  padding:9px;
+  background:#10253d;
+  border-radius:8px;
+  margin:7px 0;
+}
+.task span{flex:1;overflow-wrap:anywhere}
+.done{text-decoration:line-through;color:#7894a6}
+.small{font-size:12px;color:var(--muted)}
+.admin{display:none}
+.admin.show{display:block}
+.list{padding-left:20px;line-height:1.8}
+footer{
+  text-align:center;
+  padding:20px;
+  color:#7894a6;
+  font-size:12px;
+}
+@media(max-width:550px){
+  .grid{grid-template-columns:1fr}
+  .chat{height:270px}
+  .logo{font-size:24px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">GENIUS AI</div>
+  <div class="subtitle">AUTONOMOUS INTELLIGENCE SYSTEM</div>
+  <div class="status">● SYSTEM ONLINE · LOCAL AI BRAIN</div>
+</header>
+
+<main class="container">
+
+<section class="panel">
+  <h3>🤖 AI CHAT INTERFACE</h3>
+  <div class="chat" id="chat"></div>
+  <div class="inputrow">
+    <input id="userInput" placeholder="Apna sawal likhiye..." autocomplete="off">
+    <button onclick="sendMessage()">SEND</button>
+  </div>
+  <div class="small">Hindi · Hinglish · English supported</div>
+</section>
+
+<div class="grid">
+
+<section class="panel">
+  <h3>🧠 AI MEMORY</h3>
+  <div id="memoryView" class="small">No memory yet.</div>
+</section>
+
+<section class="panel">
+  <h3>📋 TASK MANAGER</h3>
+  <div class="inputrow">
+    <input id="taskInput" placeholder="Naya task...">
+    <button onclick="addTask()">ADD</button>
+  </div>
+  <div id="taskList"></div>
+</section>
+
+</div>
+
+<section class="panel">
+  <h3>🚀 SMART PLANNER</h3>
+  <input id="planInput" style="width:100%"
+  placeholder="Jaise: Website banana aur launch karna">
+  <button style="margin-top:10px;width:100%"
+  onclick="makePlan()">CREATE PLAN</button>
+  <div id="planOutput"></div>
+</section>
+
+<section class="panel">
+  <h3>⚙️ ADMIN CONTROL</h3>
+  <button onclick="toggleAdmin()">OPEN ADMIN SETTINGS</button>
+
+  <div class="admin" id="adminPanel">
+    <hr style="border-color:#164b65">
+    <p>Assistant Name</p>
+    <input id="assistantName" placeholder="GENIUS AI">
+    <button onclick="saveSettings()">SAVE SETTINGS</button>
+
+    <p>Accent Color</p>
+    <select id="accent">
+      <option value="#00e5ff">Cyan</option>
+      <option value="#00ff9d">Neon Green</option>
+      <option value="#bd8cff">Purple</option>
+      <option value="#ffbd4a">Gold</option>
+    </select>
+    <button onclick="changeAccent()">APPLY COLOR</button>
+
+    <hr style="border-color:#164b65">
+    <button onclick="clearMemory()">CLEAR MEMORY</button>
+    <button onclick="clearChat()" style="margin-left:5px">CLEAR CHAT</button>
+    <p class="small">Memory and tasks are stored locally in this browser.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+GENIUS TECHNOLOGY AI · BUILD THE FUTURE · 2027
+</footer>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+const DB = {
+ get(key,fallback){
+  try{
+   const value=localStorage.getItem("genius_"+key);
+   return value ? JSON.parse(value) : fallback;
+  }catch(e){return fallback}
+ },
+ set(key,value){
+  localStorage.setItem("genius_"+key,JSON.stringify(value));
+ }
+};
+
+let memory=DB.get("memory",{});
+let tasks=DB.get("tasks",[]);
+let settings=DB.get("settings",{
+ name:"GENIUS AI",
+ color:"#00e5ff"
+});
+
+function saveAll(){
+ DB.set("memory",memory);
+ DB.set("tasks",tasks);
+ DB.set("settings",settings);
+}
+
+/* ===================================
+   GENIUS AI BRAIN V1.1
+   FIXED NAME MEMORY ENGINE
+=================================== */
+
+function normalize(text){
+ return text.toLowerCase()
+ .trim()
+ .replace(/[.!।,?]+/g," ")
+ .replace(/\s+/g," ");
+}
+
+// Name question detection
+function isNameQuestion(text){
+ const q=normalize(text);
+
+ return (
+  /mera naam kya hai/.test(q) ||
+  /mera naam batao/.test(q) ||
+  /mera naam bataiye/.test(q) ||
+  /what is my name/.test(q) ||
+  /tell me my name/.test(q) ||
+  /my name\??$/.test(q)
+ );
+}
+
+// Remove memory command from anywhere
+function removeRememberWords(text){
+ return text
+ .replace(/yaad\s+rakho/gi," ")
+ .replace(/याद\s+रखो/g," ")
+ .replace(/remember/gi," ")
+ .replace(/\s+/g," ")
+ .trim();
+}
+
+// Extract name from both sentence styles
+function extractName(text){
+
+ let cleaned=removeRememberWords(text);
+
+ // Style 1: Mera naam Bablu hai
+ let match=cleaned.match(
+  /(?:mera\s+naam|my\s+name\s+is)\s+(.+?)\s*(?:hai|h$|is)?$/i
+ );
+
+ if(match){
+  return cleanName(match[1]);
+ }
+
+ // Style 2: Bablu mera naam hai
+ match=cleaned.match(
+  /^(.+?)\s+(?:mera\s+naam|my\s+name)\s+(?:hai|is)$/i
+ );
+
+ if(match){
+  return cleanName(match[1]);
+ }
+
+ return null;
+}
+
+function cleanName(value){
+
+ if(!value) return null;
+
+ let name=value.trim()
+ .replace(/^(hai|is)\s+/i,"")
+ .replace(/\s+(hai|is)$/i,"")
+ .replace(/[.!।,?]+$/g,"")
+ .trim();
+
+ // Name must not be a question or command
+ if(!name || name.length>50) return null;
+
+ if(/^(kya|kaun|what|who|hai|is|batao)$/i.test(name)){
+  return null;
+ }
+
+ // Do not accept sentences as names
+ if(/\s+(mera|my|yaad|remember|kya|kaise)\s+/i.test(name)){
+  return null;
+ }
+
+ return name;
+}
+
+// Save new name and REPLACE old name
+function saveNewName(name){
+
+ memory.name=null;
+ saveAll();
+
+ memory.name=name;
+ saveAll();
+
+ renderMemory();
+
+ return "✅ Yaad kar liya, tumhara naam "+name+" hai";
+}
+
+// Brain main response
+function brain(text){
+
+ const q=normalize(text);
+
+ // 1. Questions are checked FIRST
+ if(isNameQuestion(text)){
+
+  if(memory.name){
+   return "Tumhara naam "+memory.name+" hai. 😊";
+  }
+
+  return "Abhi mujhe tumhara naam nahi pata. Keh sakte ho: Yaad rakho mera naam Bablu hai.";
+ }
+
+ // 2. Name memory command
+ const hasRememberCommand=
+  /yaad\s+rakho/i.test(text) ||
+  /याद\s+रखो/.test(text) ||
+  /remember/i.test(text);
+
+ if(hasRememberCommand){
+
+  const newName=extractName(text);
+
+  if(newName){
+   return saveNewName(newName);
+  }
+
+  // Other facts
+  const fact=removeRememberWords(text);
+
+  if(fact){
+   memory.notes=memory.notes||[];
+   memory.notes.push(fact);
+   saveAll();
+   renderMemory();
+   return "✅ Yeh baat yaad kar li.";
+  }
+
+  return "Kya yaad rakhna hai? Kripya poori baat likhein.";
+ }
+
+ // 3. Greetings
+ if(/^(hi|hello|hey|namaste|नमस्ते|हेलो)$/.test(q)){
+  return "Namaste "+(memory.name||"Dost")+
+  "! Main GENIUS AI hoon. Aaj main aapki kya madad kar sakta hoon?";
+ }
+
+ // 4. Assistant identity
+ if(/tum kaun|who are you|your name/.test(q)){
+  return "Main "+settings.name+
+  " hoon, aapka GENIUS Autonomous AI Assistant.";
+ }
+
+ // 5. Memory information
+ if(/kya yaad|what do you remember|meri memory/.test(q)){
+  return "Meri memory:\n"+
+  JSON.stringify(memory,null,2);
+ }
+
+ // 6. Tasks
+ if(/task|kaam ki list|मेरे काम/.test(q)){
+  return "Aapke total "+tasks.length+
+  " tasks hain. Completed: "+
+  tasks.filter(t=>t.done).length+".";
+ }
+
+ // 7. Planner
+ if(/plan|planner|planning|योजना/.test(q)){
+  return "Planner section mein apna goal likhiye. Main use chhote steps mein divide karunga.";
+ }
+
+ // 8. Help
+ if(/help|madad|kya kar/.test(q)){
+  return "Main aapki madad kar sakta hoon:\n"+
+  "1. Naam yaad rakhna\n"+
+  "2. Baatein save karna\n"+
+  "3. Tasks banana\n"+
+  "4. Goals plan karna\n"+
+  "5. Sawalon ka jawab dena";
+ }
+
+ // 9. Time
+ if(/time|samay|समय/.test(q)){
+  return "Current time: "+
+  new Date().toLocaleTimeString("en-IN");
+ }
+
+ // 10. Date
+ if(/date|tarikh|तारीख/.test(q)){
+  return "Aaj ki date: "+
+  new Date().toLocaleDateString("en-IN");
+ }
+
+ if(/thank|धन्यवाद|shukriya/.test(q)){
+  return "Aapka swagat hai! 🚀";
+ }
+
+ return "Maine aapka sawal samjha: \""+text+
+ "\n\nMere rule-based brain mein iska specific jawab abhi available nahi hai.";
+}
+
+/* ===================================
+   CHAT
+=================================== */
+
+function addMessage(text,type="bot"){
+ const box=document.createElement("div");
+ box.className="message "+type;
+ box.textContent=text;
+ $("chat").appendChild(box);
+ $("chat").scrollTop=$("chat").scrollHeight;
+}
+
+function sendMessage(){
+ const input=$("userInput");
+ const text=input.value.trim();
+
+ if(!text)return;
+
+ addMessage(text,"user");
+ input.value="";
+
+ setTimeout(()=>{
+  addMessage(brain(text));
+  renderMemory();
+ },200);
+}
+
+$("userInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendMessage();
+});
+
+/* ===================================
+   MEMORY DISPLAY
+=================================== */
+
+function renderMemory(){
+ const lines=[];
+
+ if(memory.name){
+  lines.push("👤 Name: "+memory.name);
+ }
+
+ if(memory.notes){
+  memory.notes.forEach(n=>lines.push("📝 "+n));
+ }
+
+ $("memoryView").textContent=
+ lines.length ? lines.join("\n"):"No memory yet.";
+}
+
+/* ===================================
+   TASK MANAGER
+=================================== */
+
+function addTask(){
+ const input=$("taskInput");
+ const value=input.value.trim();
+
+ if(!value)return;
+
+ tasks.push({
+  id:Date.now(),
+  text:value,
+  done:false
+ });
+
+ input.value="";
+ saveAll();
+ renderTasks();
+}
+
+function renderTasks(){
+ const list=$("taskList");
+ list.innerHTML="";
+
+ tasks.forEach(task=>{
+  const row=document.createElement("div");
+  row.className="task";
+
+  const check=document.createElement("input");
+  check.type="checkbox";
+  check.checked=task.done;
+
+  check.addEventListener("change",()=>{
+   task.done=check.checked;
+   saveAll();
+   renderTasks();
+  });
+
+  const span=document.createElement("span");
+  span.textContent=task.text;
+
+  if(task.done)span.className="done";
+
+  const del=document.createElement("button");
+  del.textContent="×";
+
+  del.onclick=()=>{
+   tasks=tasks.filter(t=>t.id!==task.id);
+   saveAll();
+   renderTasks();
+  };
+
+  row.append(check,span,del);
+  list.appendChild(row);
+ });
+}
+
+/* ===================================
+   SMART PLANNER
+=================================== */
+
+function makePlan(){
+
+ const goal=$("planInput").value.trim();
+ if(!goal)return;
+
+ const steps=[
+  "Goal ko clearly define karein: "+goal,
+  "Zaroori resources aur tools ki list banayein.",
+  "Kaam ko chhote manageable tasks mein divide karein.",
+  "Sabse important pehla task complete karein.",
+  "Progress check karein aur agla step decide karein."
+ ];
+
+ $("planOutput").innerHTML="";
+
+ const title=document.createElement("h4");
+ title.textContent="Your Action Plan";
+
+ const ol=document.createElement("ol");
+ ol.className="list";
+
+ steps.forEach(step=>{
+  const li=document.createElement("li");
+  li.textContent=step;
+  ol.appendChild(li);
+ });
+
+ $("planOutput").append(title,ol);
+
+ const btn=document.createElement("button");
+ btn.textContent="ADD PLAN TO TASKS";
+ btn.style.width="100%";
+
+ btn.onclick=()=>{
+  steps.forEach(s=>{
+   tasks.push({
+    id:Date.now()+Math.random(),
+    text:s,
+    done:false
+   });
+  });
+  saveAll();
+  renderTasks();
+  addMessage("Action plan Task Manager mein add ho gaya.");
+ };
+
+ $("planOutput").appendChild(btn);
+}
+
+/* ===================================
+   ADMIN CONTROL
+=================================== */
+
+function toggleAdmin(){
+ $("adminPanel").classList.toggle("show");
+}
+
+function saveSettings(){
+ const name=$("assistantName").value.trim();
+
+ if(name)settings.name=name;
+
+ saveAll();
+ addMessage("Admin settings saved successfully.");
+}
+
+function changeAccent(){
+ settings.color=$("accent").value;
+
+ document.documentElement.style.setProperty(
+  "--cyan",settings.color
+ );
+
+ saveAll();
+}
+
+function clearMemory(){
+
+ if(!confirm("Saari saved memory delete karein?"))return;
+
+ memory={};
+ saveAll();
+ renderMemory();
+
+ addMessage("Memory successfully cleared.");
+}
+
+function clearChat(){
+
+ if(!confirm("Clear all chat messages?"))return;
+
+ $("chat").innerHTML="";
+ welcome();
+}
+
+function welcome(){
+ addMessage(
+  "Namaste! Main "+settings.name+
+  " hoon. 🤖\n\nMain aapka naam aur baatein yaad rakh sakta hoon.\n\nTry:\nYaad rakho mera naam Bablu hai\n\nYa:\nBablu mera naam hai yaad rakho"
+ );
+}
+
+function init(){
+
+ $("assistantName").value=settings.name;
+ $("accent").value=settings.color;
+
+ document.documentElement.style.setProperty(
+  "--cyan",settings.color
+ );
+
+ renderMemory();
+ renderTasks();
+ welcome();
+}
+
+init();
+
+</script>
+</body>
+</html>
+# genius-technology-ai
